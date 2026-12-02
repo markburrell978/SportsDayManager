@@ -34,7 +34,7 @@ the three selected improvements, acceptance criteria and scoring decisions.
 - [x] Allow corrections to completed distance runs without resetting
 - [x] Keep confirmed SQL scores fixed until deliberate reconfirmation
 - [x] Complete TDD regression coverage, fictional database rehearsal and browser validation
-- [ ] Owner manual review (explicitly deferred in [the review record](V1_4_DEFERRED_REVIEW.md))
+- [x] Owner manual review: all checks passed on 2026-12-02 (see [the review record](V1_4_DEFERRED_REVIEW.md))
 - [x] Fresh production backup, restore test and score comparison: 44 awards, no differences
 - [x] Include the stability changes in the approved v1.5 release
 

@@ -33,11 +33,10 @@ privately archived. Do not reintroduce participant lists or cross-year tracking.
 The `v1.5.1` tag and fresh private backup preserve recovery. Future production or
 Git changes still require authorisation for their scope.
 
-Review status: v1.4 stability is implemented and automatically tested; the
-owner explicitly deferred completing its manual review and asked to proceed with
-v1.5 on 2026-10-06. Do not treat deferral as user acceptance. See
-`docs/V1_4_DEFERRED_REVIEW.md`, including the verified private source checkpoint in
-`backups/v1.4-before-v1.5-20261006/`. The owner approved merging the combined
+Review status: v1.4 stability is implemented, automatically tested and manually
+accepted. The owner deferred its manual review on 2026-10-06, then re-ran every
+check against production v1.6.0 on 2026-12-02 and all passed. See
+`docs/V1_4_DEFERRED_REVIEW.md`. The owner approved merging the combined
 release from `v1.5-participant-view`. Backend deployment precedes the main-branch
 merge, which publishes the frontend through the existing Pages workflow.
 

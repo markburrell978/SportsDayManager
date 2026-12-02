@@ -20,8 +20,8 @@ See the [v1.6 release report](docs/V1_6_RELEASE_REPORT.md) and
 [v1.4 report](docs/V1_4_STABILITY_REPORT.md) describes the stability implementation
 and review steps. The [v1.5 implementation report](docs/V1_5_PARTICIPANT_REPORT.md)
 describes the Tournament view and each file's purpose.
-The owner has [deferred some v1.4 manual checks](docs/V1_4_DEFERRED_REVIEW.md)
-to keep development moving; this does not mark them accepted. The [hosted staging report](docs/STAGING_REPORT.md) records
+The [v1.4 manual checks](docs/V1_4_DEFERRED_REVIEW.md) were completed and
+passed on 2026-12-02. The [hosted staging report](docs/STAGING_REPORT.md) records
 the earlier migration rehearsals.
 
 The repeatable backup, Google Sheets export and transactional Supabase import
