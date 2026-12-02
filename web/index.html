@@ -216,6 +216,21 @@
           <p id="sports-day-message" role="status" aria-live="polite"></p>
         </div>
 
+        <div class="card backup-settings">
+          <h3>Download a backup</h3>
+          <p>
+            Download every Sports Day's teams, competitors, events and results
+            as one spreadsheet (.xlsx) with a sheet per table. Open it in Excel,
+            or upload it to Google Drive to view it in Google Sheets. It is a
+            readable copy for safekeeping; it cannot be loaded back into the
+            app.
+          </p>
+          <button id="btn-download-backup" type="button">
+            Download spreadsheet backup
+          </button>
+          <p id="backup-message" role="status" aria-live="polite"></p>
+        </div>
+
         <div id="sports-day-danger-zone" class="card danger-zone" hidden>
           <h3>Delete selected Sports Day</h3>
           <p>
@@ -341,6 +356,7 @@
     <script src="js/form.js?v=1.7.0"></script>
     <script src="js/drafts.js?v=1.7.0"></script>
     <script src="js/page-location.js?v=1.7.0"></script>
+    <script src="js/spreadsheet.js?v=1.7.0"></script>
     <script src="js/app.js?v=1.7.0"></script>
     <script src="js/app-sports-days.js?v=1.7.0"></script>
     <script src="js/app-leaderboard.js?v=1.7.0"></script>
@@ -348,5 +364,6 @@
     <script src="js/app-event-formats.js?v=1.7.0"></script>
     <script src="js/app-point-profiles.js?v=1.7.0"></script>
     <script src="js/app-competitors.js?v=1.7.0"></script>
+    <script src="js/app-backup.js?v=1.7.0"></script>
   </body>
 </html>

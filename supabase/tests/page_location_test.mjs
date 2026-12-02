@@ -99,7 +99,7 @@ test('organiser startup restores the selected tab/year but falls back to the cur
     context.capturePage = (page) => shown.push(page);
     virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
     virtualMachine.runInContext(
-      'registerNavigation = registerCompetitorEvents = registerEventManagementEvents = registerSportsDayEvents = registerEventDraftProtection = () => {}; showPage = async page => capturePage(page);',
+      'registerNavigation = registerCompetitorEvents = registerEventManagementEvents = registerSportsDayEvents = registerBackupEvents = registerEventDraftProtection = () => {}; showPage = async page => capturePage(page);',
       context,
     );
     await virtualMachine.runInContext('initialise()', context);

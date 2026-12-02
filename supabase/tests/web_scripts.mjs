@@ -9,6 +9,7 @@ export const APP_SCRIPTS = [
   'app-event-formats',
   'app-point-profiles',
   'app-competitors',
+  'app-backup',
 ];
 
 /** Rendering scripts, in the order web/index.html loads them. */

@@ -2,11 +2,11 @@
 
 Production is one Supabase project (London region) plus GitHub Pages.
 
-| Part | How it is deployed |
-| --- | --- |
-| `web/` | Automatically by `.github/workflows/pages.yml` on every push to `main` |
-| Edge Functions `sports-day-api`, `sports-day-view` | Manually with the Supabase CLI |
-| Database schema | Manually with `supabase db push` from `supabase/migrations/` |
+| Part                                               | How it is deployed                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------------- |
+| `web/`                                             | Automatically by `.github/workflows/pages.yml` on every push to `main` |
+| Edge Functions `sports-day-api`, `sports-day-view` | Manually with the Supabase CLI                                         |
+| Database schema                                    | Manually with `supabase db push` from `supabase/migrations/`           |
 
 Because the frontend publishes on merge, **deploy database and function changes
 before merging to `main`**. New migrations must be additive so the current
@@ -56,7 +56,10 @@ npx --yes supabase@2.117.0 db dump --linked --role-only -f "$folder/roles.sql"
 shasum -a 256 "$folder"/*.sql > "$folder/SHA256SUMS"
 ```
 
-Copy the folder somewhere off this computer as well. A backup is only trusted
+Copy the folder somewhere off this computer as well. For a quick readable copy
+without the command line, use **Settings → Download spreadsheet backup** in the
+organiser app; it cannot be restored automatically, so it complements rather
+than replaces a database dump. A backup is only trusted
 once it has been restored into a disposable local database and checked, for
 example with `supabase/scripts/confirmed_points_reconciliation.sql`.
 
@@ -79,13 +82,13 @@ Apps Script backend is preserved at tag `v1.0.0` and branch
 Edge Function secrets (set in the Supabase dashboard or with
 `supabase secrets set`):
 
-| Secret | Purpose |
-| --- | --- |
-| `SPORTS_DAY_ORGANISER_IDS` | Comma-separated Supabase Auth user IDs allowed to use the organiser API |
-| `SPORTS_DAY_ALLOWED_ORIGINS` | Allowed website origins (the exact GitHub Pages origin) |
-| `SPORTS_DAY_DATABASE_URL` | Connection for the least-privilege `sports_day_api` role |
-| `SPORTS_DAY_VIEW_ACCESS` | `public` enables the Tournament view; anything else (default) disables it |
-| `SPORTS_DAY_VIEW_NAMES` | `true` shows participant names in the Tournament view |
+| Secret                       | Purpose                                                                   |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `SPORTS_DAY_ORGANISER_IDS`   | Comma-separated Supabase Auth user IDs allowed to use the organiser API   |
+| `SPORTS_DAY_ALLOWED_ORIGINS` | Allowed website origins (the exact GitHub Pages origin)                   |
+| `SPORTS_DAY_DATABASE_URL`    | Connection for the least-privilege `sports_day_api` role                  |
+| `SPORTS_DAY_VIEW_ACCESS`     | `public` enables the Tournament view; anything else (default) disables it |
+| `SPORTS_DAY_VIEW_NAMES`      | `true` shows participant names in the Tournament view                     |
 
 The browser receives only the project URL and publishable key in
 `web/js/runtime-config.js`. Never put a secret key, database password or

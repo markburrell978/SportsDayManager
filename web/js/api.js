@@ -182,6 +182,11 @@ const ApplicationInterface = {
     return await this.get('getSportsDays');
   },
 
+  /** Read every Sports Day's records for the spreadsheet backup. */
+  async getBackup() {
+    return await this.get('getBackup');
+  },
+
   /** Make the selected existing Sports Day current without changing its records. */
   async setCurrentSportsDay() {
     return await this.post('setCurrentSportsDay');

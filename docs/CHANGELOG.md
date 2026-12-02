@@ -1,5 +1,6 @@
 # v1.7.0 — Streamline — unreleased
 
+- Add **Settings → Download spreadsheet backup**: one .xlsx file with every Sports Day's teams, competitors, point profiles, events, runs and results (a sheet per table), which opens in Excel or Google Sheets; needs the `sports-day-api` function deployed
 - Record the completed v1.4 owner manual review (all checks passed 2026-12-02)
 - Remove the retired Google Apps Script backend, its service generator and the completed Sheets migration tooling; the Supabase services are now maintained directly
 - Remove the unused profile-based scoring path; official scores always use the awards saved at confirmation (no change to live behaviour)

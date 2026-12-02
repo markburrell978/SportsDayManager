@@ -95,13 +95,13 @@ They keep the 28 original API actions and response shapes unchanged.
 
 ### Event formats
 
-| Format | Storage | Notes |
-| --- | --- | --- |
-| Round Robin | `matches` | Every active-team pairing; standings by wins |
-| Tournament | `matches` | Two semi-finals, then third-place match and final |
-| Heat & Final | `event_competitors`, `race_results` | Heat winner per team and category, then a four-team final |
-| Distance | `distance_results` | Places 1–4 per category; completed runs can be corrected without reset; optional named competitor |
-| Double Team | `double_team_matches` | Two sides of two distinct teams; winner side 1 or 2 |
+| Format       | Storage                             | Notes                                                                                             |
+| ------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Round Robin  | `matches`                           | Every active-team pairing; standings by wins                                                      |
+| Tournament   | `matches`                           | Two semi-finals, then third-place match and final                                                 |
+| Heat & Final | `event_competitors`, `race_results` | Heat winner per team and category, then a four-team final                                         |
+| Distance     | `distance_results`                  | Places 1–4 per category; completed runs can be corrected without reset; optional named competitor |
+| Double Team  | `double_team_matches`               | Two sides of two distinct teams; winner side 1 or 2                                               |
 
 ### Leaderboard
 
@@ -123,54 +123,56 @@ is only a display tiebreak.
 
 ### Frontend (`web/`)
 
-| File | Purpose |
-| --- | --- |
-| `index.html`, `css/main.css`, `css/styles.css` | Organiser app page and styles |
-| `participants.html`, `css/participants.css` | Public Tournament view page and styles |
-| `js/runtime-config.js` | Public production Supabase settings (replaced by the Practice launcher locally) |
-| `js/auth.js` | Supabase Auth sign-in, token refresh and tab-scoped session |
-| `js/session.js` | Sign-in gate and Practice banner |
-| `js/api.js` | Organiser API client (`ApplicationInterface`) |
-| `js/ui.js` | Shared rendering helpers (escaping, team labels); the only rendering file the Tournament view loads |
-| `js/ui-events.js`, `js/ui-history.js`, `js/ui-event-formats.js` | Organiser rendering: Events tab, Event History, and the five event formats |
-| `js/app.js` | Organiser state (`ApplicationState`), start-up, navigation and confirmation notices |
-| `js/app-sports-days.js` | Sports Day selection, creation, deletion, activation and historical editing |
-| `js/app-leaderboard.js`, `js/app-competitors.js`, `js/app-point-profiles.js` | Leaderboard, Competitors and point profile actions |
-| `js/app-events.js` | Events tab: loading, selection, settings, history, drafts, reset and confirmation |
-| `js/app-event-formats.js` | Actions for the five event formats |
-| `js/form.js`, `js/drafts.js` | Form helpers and in-memory drafts for unsaved entries |
-| `js/page-location.js` | Remember tab, Sports Day and event in the URL fragment |
-| `js/participant-api.js`, `js/participant-app.js`, `js/participant-view.js` | Tournament view client, controller and rendering |
+| File                                                                         | Purpose                                                                                             |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `index.html`, `css/main.css`, `css/styles.css`                               | Organiser app page and styles                                                                       |
+| `participants.html`, `css/participants.css`                                  | Public Tournament view page and styles                                                              |
+| `js/runtime-config.js`                                                       | Public production Supabase settings (replaced by the Practice launcher locally)                     |
+| `js/auth.js`                                                                 | Supabase Auth sign-in, token refresh and tab-scoped session                                         |
+| `js/session.js`                                                              | Sign-in gate and Practice banner                                                                    |
+| `js/api.js`                                                                  | Organiser API client (`ApplicationInterface`)                                                       |
+| `js/ui.js`                                                                   | Shared rendering helpers (escaping, team labels); the only rendering file the Tournament view loads |
+| `js/ui-events.js`, `js/ui-history.js`, `js/ui-event-formats.js`              | Organiser rendering: Events tab, Event History, and the five event formats                          |
+| `js/app.js`                                                                  | Organiser state (`ApplicationState`), start-up, navigation and confirmation notices                 |
+| `js/app-sports-days.js`                                                      | Sports Day selection, creation, deletion, activation and historical editing                         |
+| `js/app-leaderboard.js`, `js/app-competitors.js`, `js/app-point-profiles.js` | Leaderboard, Competitors and point profile actions                                                  |
+| `js/app-events.js`                                                           | Events tab: loading, selection, settings, history, drafts, reset and confirmation                   |
+| `js/app-event-formats.js`                                                    | Actions for the five event formats                                                                  |
+| `js/form.js`, `js/drafts.js`                                                 | Form helpers and in-memory drafts for unsaved entries                                               |
+| `js/page-location.js`                                                        | Remember tab, Sports Day and event in the URL fragment                                              |
+| `js/spreadsheet.js`, `js/app-backup.js`                                      | Settings → Download spreadsheet backup (.xlsx writer with no external library)                      |
+| `js/participant-api.js`, `js/participant-app.js`, `js/participant-view.js`   | Tournament view client, controller and rendering                                                    |
 
 ### Backend (`supabase/functions/`)
 
-| File | Purpose |
-| --- | --- |
-| `sports-day-api/index.ts`, `http.js` | Entry point, auth, CORS and HTTP envelope |
-| `sports-day-api/application.js` | Action routing, transaction, historical-day guard |
-| `sports-day-api/dispatch.js` | Maps the original 28 actions to services |
-| `sports-day-api/services/*.js` | Business rules for each area (teams, events, runs, engines, results, leaderboard, history) |
-| `sports-day-api/services.js`, `utilities.js`, `constants.js` | Service wiring, shared validation and constants |
-| `sports-day-api/repository.js` | Loads a Sports Day, maps records to SQL and flushes changes |
-| `sports-day-api/page_data.js` | One-request loaders for each organiser tab |
-| `sports-day-api/sports_days.js` | Create, delete, list and activate Sports Days |
-| `sports-day-api/confirmation.js` | Pending-confirmation status |
-| `sports-day-api/configuration.js` | Database address and key selection |
-| `sports-day-api/participant_data.js`, `participant_http.js` | Tournament view data and HTTP boundary |
-| `sports-day-view/index.ts` | Tournament view entry point |
+| File                                                         | Purpose                                                                                    |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `sports-day-api/index.ts`, `http.js`                         | Entry point, auth, CORS and HTTP envelope                                                  |
+| `sports-day-api/application.js`                              | Action routing, transaction, historical-day guard                                          |
+| `sports-day-api/dispatch.js`                                 | Maps the original 28 actions to services                                                   |
+| `sports-day-api/services/*.js`                               | Business rules for each area (teams, events, runs, engines, results, leaderboard, history) |
+| `sports-day-api/services.js`, `utilities.js`, `constants.js` | Service wiring, shared validation and constants                                            |
+| `sports-day-api/repository.js`                               | Loads a Sports Day, maps records to SQL and flushes changes                                |
+| `sports-day-api/page_data.js`                                | One-request loaders for each organiser tab                                                 |
+| `sports-day-api/sports_days.js`                              | Create, delete, list and activate Sports Days                                              |
+| `sports-day-api/confirmation.js`                             | Pending-confirmation status                                                                |
+| `sports-day-api/backup.js`                                   | Every Sports Day's records for the spreadsheet backup                                      |
+| `sports-day-api/configuration.js`                            | Database address and key selection                                                         |
+| `sports-day-api/participant_data.js`, `participant_http.js`  | Tournament view data and HTTP boundary                                                     |
+| `sports-day-view/index.ts`                                   | Tournament view entry point                                                                |
 
 ### Other
 
-| Path | Purpose |
-| --- | --- |
-| `supabase/migrations/` | Ordered schema migrations; never edit one already applied to production |
-| `supabase/seed.sql` | Fictional local data; never apply to production |
-| `supabase/scripts/practice.py` | Local Practice launcher |
-| `supabase/scripts/confirmed_points_reconciliation.sql` | Read-only check that confirmed awards match expected scores |
-| `supabase/scripts/check_python_style.py` | Python naming and docstring check |
-| `supabase/tests/*.mjs` | Node unit and frontend tests (`npm test`); `web_scripts.mjs` lists the organiser scripts in load order |
-| `supabase/tests/*.js` | Deno database/API integration tests (need local Supabase) |
-| `supabase/tests/*.sql`, `edge_smoke.py` | Schema, role and Edge runtime checks |
+| Path                                                   | Purpose                                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `supabase/migrations/`                                 | Ordered schema migrations; never edit one already applied to production                                |
+| `supabase/seed.sql`                                    | Fictional local data; never apply to production                                                        |
+| `supabase/scripts/practice.py`                         | Local Practice launcher                                                                                |
+| `supabase/scripts/confirmed_points_reconciliation.sql` | Read-only check that confirmed awards match expected scores                                            |
+| `supabase/scripts/check_python_style.py`               | Python naming and docstring check                                                                      |
+| `supabase/tests/*.mjs`                                 | Node unit and frontend tests (`npm test`); `web_scripts.mjs` lists the organiser scripts in load order |
+| `supabase/tests/*.js`                                  | Deno database/API integration tests (need local Supabase)                                              |
+| `supabase/tests/*.sql`, `edge_smoke.py`                | Schema, role and Edge runtime checks                                                                   |
 
 ## Frontend conventions
 

@@ -1,3 +1,4 @@
+import { getBackupData } from './backup.js';
 import { getConfirmationStatus } from './confirmation.js';
 import { APPLICATION_ACTIONS } from './constants.js';
 import { dispatch } from './dispatch.js';
@@ -23,6 +24,7 @@ export const actions = new Set([
   ...Object.values(APPLICATION_ACTIONS),
   'getConfirmationStatus',
   'getSportsDays',
+  'getBackup',
   'createSportsDay',
   'deleteSportsDay',
   'setCurrentSportsDay',
@@ -36,6 +38,7 @@ export const getActions = new Set([
   'getLeaderboard',
   'getConfirmationStatus',
   'getSportsDays',
+  'getBackup',
   ...pageActions,
 ]);
 const readOnlyActions = new Set([
@@ -64,6 +67,13 @@ export async function executeInTransaction(transaction, request, options = {}) {
       success: true,
       message: '',
       data: await getSportsDays(transaction),
+    };
+  }
+  if (request.action === 'getBackup') {
+    return {
+      success: true,
+      message: '',
+      data: await getBackupData(transaction),
     };
   }
   if (request.action === 'setCurrentSportsDay') {

@@ -27,6 +27,7 @@ test('published assets use a release version so browsers do not mix frontend ver
     'js/form.js',
     'js/drafts.js',
     'js/page-location.js',
+    'js/spreadsheet.js',
     ...APP_SCRIPTS.map((name) => `js/${name}.js`),
   ]) {
     assert.match(documentMarkup, new RegExp(`${assetPath}\\?v=1\\.7\\.0`));

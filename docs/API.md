@@ -89,6 +89,27 @@ Payload:
 
 `confirmationName` must exactly match the stored name.
 
+## getBackup
+
+`GET ?action=getBackup` — organiser only, read-only. Returns every Sports Day's
+records for the Settings spreadsheet backup:
+
+```json
+{
+    "exportedAt": "2026-12-02T09:00:00.000Z",
+    "sportsDays": [{ "ID": "...", "Name": "SportsDay2026", "Active": true }],
+    "columns": { "Teams": ["SportsDay", "ID", "Name", "Colour", "Active"] },
+    "tables": {
+        "Teams": [{ "SportsDay": "SportsDay2026", "ID": "...", "Name": "Alpha" }]
+    }
+}
+```
+
+`tables` has one entry per application table, using the same field names as the
+other actions, with each row prefixed by its Sports Day name. The `sportsDayId`
+parameter is ignored. Confirmed finalist name snapshots used by the Tournament
+view are not included.
+
 ---
 
 # Page Data

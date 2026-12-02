@@ -158,6 +158,7 @@ export default [
         ParticipantApp: 'readonly',
         PageLocation: 'readonly',
         FormBehaviour: 'readonly',
+        SpreadsheetWriter: 'readonly',
         ...organiserFunctionGlobals(),
         Authentication: 'readonly',
         Session: 'readonly',

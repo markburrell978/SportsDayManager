@@ -99,6 +99,8 @@ async function initialise() {
 
   registerSportsDayEvents();
 
+  registerBackupEvents();
+
   registerEventDraftProtection();
 
   const restoredLocation = window.PageLocation?.read([
