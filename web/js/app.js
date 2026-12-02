@@ -109,12 +109,7 @@ async function initialise() {
     'settings',
   ]);
   await Session.start(async (sportsDays) => {
-    setSportsDays(
-      sportsDays || [{ ID: 'legacy', Name: 'SportsDay2026', Active: true }],
-      restoredLocation?.sportsDayIdentifier,
-    );
-    document.getElementById('btn-create-sports-day').hidden =
-      !ApplicationInterface.requiresSignIn;
+    setSportsDays(sportsDays, restoredLocation?.sportsDayIdentifier);
     await showPage(restoredLocation?.page || 'leaderboard');
   }, allowEventNavigation);
 }
@@ -145,17 +140,14 @@ function updateCurrentSportsDayControls() {
   const active = ApplicationState.sportsDays.find(
     (sportsDay) => sportsDay.Active,
   );
-  settings.hidden = !ApplicationInterface.requiresSignIn;
+  settings.hidden = false;
   document.getElementById('current-sports-day-name').textContent =
     active?.Name || 'None';
   document.getElementById('selected-sports-day-name').textContent =
     selected?.Name || 'None';
   const button = document.getElementById('btn-set-current-sports-day');
   button.disabled =
-    !ApplicationInterface.requiresSignIn ||
-    !selected ||
-    selected.Active ||
-    ApplicationState.sportsDayRequestPending;
+    !selected || selected.Active || ApplicationState.sportsDayRequestPending;
   button.textContent = selected?.Active
     ? 'This Sports Day is current'
     : 'Make current';
@@ -165,7 +157,6 @@ function updateCurrentSportsDayControls() {
 async function makeSelectedSportsDayCurrent() {
   if (
     !allowEventNavigation() ||
-    !ApplicationInterface.requiresSignIn ||
     !ApplicationState.currentSportsDay ||
     ApplicationState.currentSportsDay.Active
   ) {
@@ -235,8 +226,7 @@ function updateHistoricalEditingControls() {
   banner.textContent = editingEnabled
     ? 'Editing is enabled for this historical Sports Day. Switching Sports Days will restore read-only mode.'
     : 'You are viewing a historical Sports Day. Its records are read-only. Enable editing in Settings to make corrections.';
-  document.getElementById('historical-editing-settings').hidden =
-    !isHistorical || !ApplicationInterface.requiresSignIn;
+  document.getElementById('historical-editing-settings').hidden = !isHistorical;
   document.getElementById('historical-editing-name').textContent =
     ApplicationState.currentSportsDay?.Name || '';
   const toggle = document.getElementById('btn-toggle-historical-editing');
@@ -255,10 +245,7 @@ function toggleHistoricalEditing() {
   if (!allowEventNavigation()) {
     return;
   }
-  if (
-    ApplicationState.currentSportsDay?.Active !== false ||
-    !ApplicationInterface.requiresSignIn
-  ) {
+  if (ApplicationState.currentSportsDay?.Active !== false) {
     return;
   }
   ApplicationInterface.setHistoricalEditing(
@@ -357,10 +344,7 @@ function updateSportsDayDeletionControls() {
   const message = document.getElementById('delete-sports-day-message');
   const selectedName = ApplicationState.currentSportsDay?.Name || '';
 
-  dangerZone.hidden =
-    !ApplicationInterface.requiresSignIn ||
-    ApplicationState.sportsDays.length <= 1 ||
-    !selectedName;
+  dangerZone.hidden = ApplicationState.sportsDays.length <= 1 || !selectedName;
   confirmationName.textContent = selectedName;
   input.value = '';
   message.textContent = '';

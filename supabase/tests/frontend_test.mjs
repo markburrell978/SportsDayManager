@@ -18,7 +18,6 @@ test('published assets use a release version so browsers do not mix frontend ver
   const documentMarkup = await readFile(new URL('index.html', web), 'utf8');
   for (const assetPath of [
     'css/main.css',
-    'js/config.js',
     'js/runtime-config.js',
     'js/auth.js',
     'js/api.js',
@@ -49,7 +48,7 @@ async function client(fetcher, { practice = true, storage = new Map() } = {}) {
     },
   });
   context.window = context;
-  for (const name of ['config', 'runtime-config', 'auth', 'api']) {
+  for (const name of ['runtime-config', 'auth', 'api']) {
     virtualMachine.runInContext(
       await readFile(new URL(`js/${name}.js`, web), 'utf8'),
       context,
@@ -85,7 +84,6 @@ test('published configuration requires production Supabase authentication', asyn
     { practice: false },
   );
 
-  assert.equal(ApplicationInterface.requiresSignIn, true);
   assert.equal(ApplicationInterface.environment, 'production');
   assert.equal(
     ApplicationInterface.settings.endpoint,
@@ -107,35 +105,7 @@ test('published configuration requires production Supabase authentication', asyn
   assert.match(applicationRequest.options.headers.apikey, /^sb_publishable_/);
 });
 
-test('Apps Script rollback configuration preserves its unauthenticated transport', async () => {
-  const calls = [];
-  const { context, ApplicationInterface } = await client(
-    async (requestAddress, options) => {
-      calls.push({ url: requestAddress, options });
-      return response({ success: true, data: [] });
-    },
-    { practice: false },
-  );
-  context.SPORTS_DAY_RUNTIME = { provider: 'apps-script' };
-  ApplicationInterface.initialise();
-
-  assert.equal(ApplicationInterface.requiresSignIn, false);
-  await ApplicationInterface.getTeams();
-  await ApplicationInterface.updateCompetitor({ ID: 'one', Active: false });
-  assert.match(
-    calls[0].url,
-    /^https:\/\/script.google.com\/macros\/s\/.+\/exec\?action=getTeams$/,
-  );
-  assert.equal(calls[0].options.headers, undefined);
-  assert.equal(calls[1].options.headers, undefined);
-  assert.equal(calls[1].options.body.get('action'), 'updateCompetitor');
-  assert.deepEqual(JSON.parse(calls[1].options.body.get('payload')), {
-    ID: 'one',
-    Active: false,
-  });
-});
-
-test('Supabase requests carry the selected Sports Day without changing Apps Script requests', async () => {
+test('Supabase requests carry the selected Sports Day', async () => {
   const calls = [];
   const { ApplicationInterface, Authentication } = await client(
     async (requestAddress, options) => {
@@ -521,35 +491,26 @@ test('staging sign-in describes its copied data as private', async () => {
   assert.doesNotMatch(element('sign-in-description').textContent, /fictional/);
 });
 
-test('Apps Script rollback starts immediately and failed practice setup stays hidden', async () => {
-  for (const practice of [false, true]) {
-    const { context, ApplicationInterface } = await client(
-      () => {
-        throw new Error('No network expected');
-      },
-      { practice },
-    );
-    const { element, classes } = page(context);
-    if (practice) {
-      context.SPORTS_DAY_RUNTIME = undefined;
-    } else {
-      context.SPORTS_DAY_RUNTIME = { provider: 'apps-script' };
-      ApplicationInterface.initialise();
-    }
-    virtualMachine.runInContext(
-      await readFile(new URL('js/session.js', web), 'utf8'),
-      context,
-    );
-    let ready = 0;
-    await context.Session.start(async () => {
-      ready++;
-    });
-    assert.equal(ready, practice ? 0 : 1);
-    assert.equal(classes.has('auth-pending'), practice);
-    if (practice) {
-      assert.equal(element('sign-in-form').hidden, true);
-    }
-  }
+test('failed practice setup stays hidden and never starts the app', async () => {
+  const { context } = await client(
+    () => {
+      throw new Error('No network expected');
+    },
+    { practice: true },
+  );
+  const { element, classes } = page(context);
+  context.SPORTS_DAY_RUNTIME = undefined;
+  virtualMachine.runInContext(
+    await readFile(new URL('js/session.js', web), 'utf8'),
+    context,
+  );
+  let ready = 0;
+  await context.Session.start(async () => {
+    ready++;
+  });
+  assert.equal(ready, 0);
+  assert.equal(classes.has('auth-pending'), true);
+  assert.equal(element('sign-in-form').hidden, true);
 });
 
 if (process.env.SPORTS_DAY_PRACTICE_TEST === '1') {
@@ -629,7 +590,7 @@ if (process.env.SPORTS_DAY_PRACTICE_TEST === '1') {
     const publishedContext = virtualMachine.createContext({});
     publishedContext.window = publishedContext;
     virtualMachine.runInContext(published, publishedContext);
-    assert.equal(publishedContext.SPORTS_DAY_RUNTIME.provider, 'apps-script');
+    assert.equal(publishedContext.SPORTS_DAY_RUNTIME.provider, 'supabase');
     const hidden = await fetch('http://127.0.0.1:8080/.env.practice.json');
     assert.equal(hidden.status, 404);
   });

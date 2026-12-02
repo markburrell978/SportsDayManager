@@ -228,60 +228,10 @@ export default [
     },
   },
   {
-    files: ['apps-script/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        APPLICATION_ACTIONS: 'readonly',
-        CONFIGURATION: 'readonly',
-        CompetitorService: 'readonly',
-        DISTANCE_CATEGORIES: 'readonly',
-        Database: 'readonly',
-        DistanceService: 'readonly',
-        DoubleTeamService: 'readonly',
-        EVENT_STATUS: 'readonly',
-        EVENT_TYPES: 'readonly',
-        EventHistoryService: 'readonly',
-        EventRunService: 'readonly',
-        EventService: 'readonly',
-        LeaderboardService: 'readonly',
-        POINT_PROFILE_HEADERS: 'readonly',
-        PointProfileService: 'readonly',
-        RACE_CATEGORIES: 'readonly',
-        RaceService: 'readonly',
-        ResultService: 'readonly',
-        ServiceUtilities: 'readonly',
-        TABLES: 'readonly',
-        TOURNAMENT_ROUNDS: 'readonly',
-        TeamService: 'readonly',
-        doGet: 'readonly',
-        doPost: 'readonly',
-        getSpreadsheet: 'readonly',
-        handleRequest: 'readonly',
-        jsonResponse: 'readonly',
-        SpreadsheetApp: 'readonly',
-        PropertiesService: 'readonly',
-        Utilities: 'readonly',
-        LockService: 'readonly',
-        ContentService: 'readonly',
-      },
-    },
-    rules: {
-      'no-unused-vars': [
-        'error',
-        { vars: 'local', argsIgnorePattern: '^unused' },
-      ],
-      'project/documented-functions': 'error',
-      // Apps Script may run on a V8 version without Error.cause support. The
-      // public message already includes the useful cause without leaking data.
-      'preserve-caught-error': 'off',
-    },
-  },
-  {
     files: ['supabase/functions/**/*.js'],
     rules: {
       'project/documented-functions': 'error',
-      // Generated compatibility services share the Apps Script error shape.
+      // Services report errors through their public message without a cause chain.
       'preserve-caught-error': 'off',
     },
   },

@@ -1,15 +1,17 @@
 import postgres from 'postgres';
-import virtualMachine from 'node:vm';
 import assert from 'node:assert/strict';
 import {
   execute,
   executeInTransaction,
   publicError,
 } from '../functions/sports-day-api/application.js';
+import { dispatch } from '../functions/sports-day-api/dispatch.js';
 import {
   loadRepository,
   TABLE_MAPPINGS,
+  UnitOfWork,
 } from '../functions/sports-day-api/repository.js';
+import { createServices } from '../functions/sports-day-api/services.js';
 
 const databaseAddress = Deno.env.get('SPORTS_DAY_TEST_DATABASE_URL');
 if (
@@ -54,104 +56,19 @@ const canonical = (value) =>
 async function oracle(initialRows) {
   let rows = structuredClone(initialRows);
   let nextIdentifier = 0;
-  // Independent Sheet-shaped fixture, executing the unchanged Apps Script sources.
-  const Database = {
-    exists: (name) => Object.hasOwn(rows, name),
-    getHeaders: (name) => Object.keys(TABLE_MAPPINGS[name].fields),
-    get: (name) => structuredClone(rows[name]),
-    findById: (name, identifier) =>
-      structuredClone(rows[name].find((row) => row.ID === identifier) || null),
-    insert(name, record) {
-      rows[name].push(
-        Object.fromEntries(
-          Object.keys(TABLE_MAPPINGS[name].fields).map((field) => [
-            field,
-            record[field] ?? '',
-          ]),
-        ),
-      );
-    },
-    update(name, identifier, updates) {
-      const row = rows[name].find((row) => row.ID === identifier);
-      if (!row) {
-        return false;
-      }
-      for (const field of Object.keys(TABLE_MAPPINGS[name].fields)) {
-        if (Object.hasOwn(updates, field)) {
-          row[field] = updates[field];
-        }
-      }
-      return true;
-    },
-    updateWhere(name, predicate, updates) {
-      let count = 0;
-      for (const row of rows[name]) {
-        if (predicate(row)) {
-          Object.assign(row, updates);
-          count++;
-        }
-      }
-      return count;
-    },
-    removeWhere(name, predicate) {
-      const before = rows[name].length;
-      rows[name] = rows[name].filter((row) => !predicate(row));
-      return before - rows[name].length;
-    },
-    replaceAll() {
-      throw new Error('Unexpected Sheet schema migration');
-    },
-  };
-  const context = virtualMachine.createContext({
-    Database,
-    Utilities: { getUuid: () => `test-api-id-${++nextIdentifier}` },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
-    ContentService: {
-      MimeType: { JSON: 'application/json' },
-      createTextOutput: (text) => ({ setMimeType: () => JSON.parse(text) }),
-    },
-  });
-  const root = new URL('../../apps-script/', import.meta.url);
-  const configuration = await Deno.readTextFile(new URL('Config.js', root));
-  virtualMachine.runInContext(
-    configuration.slice(
-      configuration.indexOf('const TABLES'),
-      configuration.indexOf('/**\n * Opens'),
-    ),
-    context,
-  );
-  for (const name of [
-    'Utilities',
-    'TeamService',
-    'CompetitorService',
-    'PointProfileService',
-    'EventRunService',
-    'EventService',
-    'RaceService',
-    'DistanceService',
-    'DoubleTeamService',
-    'ResultService',
-    'LeaderboardService',
-    'EventHistoryService',
-    'Api',
-  ]) {
-    virtualMachine.runInContext(
-      await Deno.readTextFile(new URL(name + '.js', root)),
-      context,
-    );
-  }
+  // In-memory reference: the same services and router run against plain rows,
+  // so any difference isolates the PostgreSQL load/flush layer.
   return {
     call(request) {
-      const before = structuredClone(rows);
-      context.testRequest = request;
-      const response = virtualMachine.runInContext(
-        'handleRequest(testRequest)',
-        context,
-      );
-      if (!response.success) {
-        rows = before;
+      const repository = new UnitOfWork(rows);
+      const { services, ServiceUtilities } = createServices(repository, {
+        uuid: () => `test-api-id-${++nextIdentifier}`,
+      });
+      const response = dispatch(request, services, ServiceUtilities);
+      if (response.success) {
+        rows = repository.rows;
       }
-      return response;
+      return structuredClone(response);
     },
     rows: () => structuredClone(rows),
   };
@@ -171,7 +88,7 @@ async function fixture(run) {
 }
 
 databaseTest(
-  'API actions match the retained services across complete event workflows and corrections',
+  'API actions match the in-memory services across complete event workflows and corrections',
   async () => {
     await fixture(async (transaction) => {
       const reference = await oracle((await loadRepository(transaction)).rows);

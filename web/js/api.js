@@ -19,23 +19,12 @@ const ApplicationInterface = {
   /** Configure the backend and enforce local practice connection boundaries. */
   initialise() {
     const runtime = window.SPORTS_DAY_RUNTIME;
-    if (
-      window.SPORTS_DAY_TEST_ENVIRONMENT &&
-      runtime?.provider !== 'supabase'
-    ) {
+    if (runtime?.provider !== 'supabase') {
       throw new Error(
-        'Test environment settings could not be loaded. Restart the test system and refresh this page.',
+        window.SPORTS_DAY_TEST_ENVIRONMENT
+          ? 'Test environment settings could not be loaded. Restart the test system and refresh this page.'
+          : 'Unknown app connection.',
       );
-    }
-    if (!runtime || runtime.provider === 'apps-script') {
-      this.settings = {
-        provider: 'apps-script',
-        endpoint: CONFIGURATION.API_URL,
-      };
-      return;
-    }
-    if (runtime.provider !== 'supabase') {
-      throw new Error('Unknown app connection.');
     }
     const requestAddress = new URL(runtime.url);
     if (
@@ -71,7 +60,6 @@ const ApplicationInterface = {
       throw new Error('The app connection is missing its public key.');
     }
     this.settings = {
-      provider: 'supabase',
       url: requestAddress.origin,
       publishableKey: runtime.publishableKey,
       environment: runtime.environment,
@@ -81,10 +69,6 @@ const ApplicationInterface = {
     Authentication.configure(this.settings);
   },
 
-  /** Report whether the selected backend requires an organiser session. */
-  get requiresSignIn() {
-    return this.settings?.provider === 'supabase';
-  },
   /** Report whether the configured connection uses a non-production test system. */
   get isTestEnvironment() {
     return ['practice', 'staging'].includes(this.settings?.environment);
@@ -99,35 +83,27 @@ const ApplicationInterface = {
     if (!this.settings) {
       this.initialise();
     }
-    const supabase = this.requiresSignIn;
     const scopedPayload = { ...payload };
-    if (
-      supabase &&
-      this.selectedSportsDayIdentifier &&
-      action !== 'getSportsDays'
-    ) {
+    if (this.selectedSportsDayIdentifier && action !== 'getSportsDays') {
       scopedPayload.sportsDayId = this.selectedSportsDayIdentifier;
       if (method === 'POST' && this.historicalEditingEnabled) {
         scopedPayload.allowHistoricalEditing = true;
       }
     }
-    let generation;
     const options = { method };
-    if (supabase) {
-      generation = Authentication.generation;
-      const token = await Authentication.getAccessToken();
-      if (generation !== Authentication.generation) {
-        throw new Error('Your session changed. Please sign in again.');
-      }
-      options.headers = {
-        apikey: this.settings.publishableKey,
-        Authorization: `Bearer ${token}`,
-      };
+    const generation = Authentication.generation;
+    const token = await Authentication.getAccessToken();
+    if (generation !== Authentication.generation) {
+      throw new Error('Your session changed. Please sign in again.');
     }
+    options.headers = {
+      apikey: this.settings.publishableKey,
+      Authorization: `Bearer ${token}`,
+    };
     let requestAddress = this.settings.endpoint;
     if (method === 'GET') {
       const parameters = new URLSearchParams({ action });
-      if (supabase && this.settings.functionRegion) {
+      if (this.settings.functionRegion) {
         parameters.set('forceFunctionRegion', this.settings.functionRegion);
       }
       Object.entries(scopedPayload).forEach(([name, value]) => {
@@ -141,7 +117,7 @@ const ApplicationInterface = {
         action,
         payload: JSON.stringify(scopedPayload),
       });
-      if (supabase && this.settings.functionRegion) {
+      if (this.settings.functionRegion) {
         requestAddress += `?forceFunctionRegion=${encodeURIComponent(this.settings.functionRegion)}`;
       }
     }
@@ -153,17 +129,14 @@ const ApplicationInterface = {
         'Cannot reach the app. Check your connection and try again.',
       );
     }
-    if (supabase && generation !== Authentication.generation) {
+    if (generation !== Authentication.generation) {
       throw new Error('Your session changed. Please sign in again.');
-    }
-    if (!supabase && !response.ok) {
-      throw new Error(`HTTP ${response.status}`);
     }
     const responseBody = await response.json();
-    if (supabase && generation !== Authentication.generation) {
+    if (generation !== Authentication.generation) {
       throw new Error('Your session changed. Please sign in again.');
     }
-    if (supabase && (response.status === 401 || response.status === 403)) {
+    if (response.status === 401 || response.status === 403) {
       const message =
         response.status === 403
           ? 'This account does not have organiser access.'
@@ -195,10 +168,6 @@ const ApplicationInterface = {
     if (!this.settings) {
       this.initialise();
     }
-    // The retained Apps Script API does not expose revision metadata.
-    if (!this.requiresSignIn) {
-      return null;
-    }
     return await this.get('getConfirmationStatus');
   },
 
@@ -211,9 +180,7 @@ const ApplicationInterface = {
   /** Temporarily permit historical writes for this tab's selected Sports Day. */
   setHistoricalEditing(enabled) {
     this.historicalEditingEnabled =
-      this.requiresSignIn &&
-      !!this.selectedSportsDayIdentifier &&
-      enabled === true;
+      !!this.selectedSportsDayIdentifier && enabled === true;
   },
 
   /** List named Sports Days, with the current one first. */
@@ -241,97 +208,17 @@ const ApplicationInterface = {
 
   /** Load leaderboard rows and confirmation state with one Supabase request. */
   async getLeaderboardPage() {
-    if (!this.requiresSignIn) {
-      return {
-        leaderboard: await this.getLeaderboard(),
-        confirmationStatus: null,
-      };
-    }
     return await this.get('getLeaderboardPage');
   },
 
   /** Load competitors and teams with one Supabase request. */
   async getCompetitorsPage() {
-    if (!this.requiresSignIn) {
-      const [competitors, teams] = await Promise.all([
-        this.getCompetitors(),
-        this.getTeams(),
-      ]);
-      return { competitors, teams };
-    }
     return await this.get('getCompetitorsPage');
   },
 
   /** Load event navigation and the selected event with one Supabase request. */
   async getEventsPage(eventIdentifier = '') {
-    if (!this.requiresSignIn) {
-      return await this.getLegacyEventsPage(eventIdentifier);
-    }
     return await this.get('getEventsPage', { eventId: eventIdentifier });
-  },
-
-  /** Assemble the page through legacy endpoints when rollback mode is active. */
-  async getLegacyEventsPage(eventIdentifier) {
-    const [events, teams, pointProfiles] = await Promise.all([
-      this.getEvents(),
-      this.getTeams(),
-      this.getPointProfiles(),
-    ]);
-    const selectedEvent =
-      events.find((event) => event.ID === eventIdentifier) || events[0] || null;
-    if (!selectedEvent) {
-      return {
-        events,
-        teams,
-        pointProfiles,
-        confirmationStatus: null,
-        selectedEvent: null,
-        currentEventRun: null,
-        currentPointsProfile: null,
-        matches: [],
-        race: null,
-        doubleTeamMatch: null,
-        distance: null,
-      };
-    }
-    const currentEventRun = await this.getCurrentEventRun(selectedEvent.ID);
-    const eventRunIdentifier = currentEventRun.ID;
-    return {
-      events,
-      teams,
-      pointProfiles,
-      confirmationStatus: null,
-      selectedEvent,
-      currentEventRun,
-      currentPointsProfile:
-        pointProfiles.find(
-          (profile) => profile.ID === selectedEvent.PointsProfileID,
-        ) || null,
-      matches: ['ROUND_ROBIN', 'TOURNAMENT'].includes(selectedEvent.EventType)
-        ? await this.getMatchesForEvent(selectedEvent.ID, eventRunIdentifier)
-        : [],
-      race:
-        selectedEvent.EventType === 'HEAT_FINAL'
-          ? await this.getRaceResultsForEvent(
-              selectedEvent.ID,
-              eventRunIdentifier,
-            )
-          : null,
-      doubleTeamMatch:
-        selectedEvent.EventType === 'DOUBLE_TEAM'
-          ? await this.getDoubleTeamMatchForEvent(
-              selectedEvent.ID,
-              eventRunIdentifier,
-            )
-          : null,
-      distance:
-        selectedEvent.EventType === 'DISTANCE'
-          ? await this.getDistanceResultsForEventRun(
-              selectedEvent.ID,
-              eventRunIdentifier,
-            )
-          : null,
-    };
   },
 
   /**

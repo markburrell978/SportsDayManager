@@ -39,11 +39,6 @@ window.Session = {
       form.hidden = true;
       return;
     }
-    if (!ApplicationInterface.requiresSignIn) {
-      document.body.classList.remove('auth-pending');
-      await onReady();
-      return;
-    }
     document.getElementById('practice-banner').hidden =
       !ApplicationInterface.isTestEnvironment;
     if (ApplicationInterface.isTestEnvironment) {
