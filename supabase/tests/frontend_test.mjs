@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
 import { readFile } from 'node:fs/promises';
+import { APP_SCRIPTS, UI_SCRIPTS } from './web_scripts.mjs';
 
 const web = new URL('../../web/', import.meta.url);
 const sessionValue = (extra = {}) => ({
@@ -22,13 +23,13 @@ test('published assets use a release version so browsers do not mix frontend ver
     'js/auth.js',
     'js/api.js',
     'js/session.js',
-    'js/ui.js',
+    ...UI_SCRIPTS.map((name) => `js/${name}.js`),
     'js/form.js',
     'js/drafts.js',
     'js/page-location.js',
-    'js/app.js',
+    ...APP_SCRIPTS.map((name) => `js/${name}.js`),
   ]) {
-    assert.match(documentMarkup, new RegExp(`${assetPath}\\?v=1\\.6\\.0`));
+    assert.match(documentMarkup, new RegExp(`${assetPath}\\?v=1\\.7\\.0`));
   }
 });
 

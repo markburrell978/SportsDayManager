@@ -478,7 +478,16 @@ test('older race awards without recorded finalist details keep their confirmed p
 });
 
 test('distance results use Male/Female columns with optional escaped names and no missing-name warning', async () => {
-  const { ParticipantView, EventView } = await components();
+  const context = await components();
+  const { ParticipantView, EventView } = context;
+  // The organiser distance form lives in the organiser-only rendering script.
+  virtualMachine.runInContext(
+    await readFile(
+      new URL('../../web/js/ui-event-formats.js', import.meta.url),
+      'utf8',
+    ),
+    context,
+  );
   const snapshot = page();
   snapshot.events[0].results[0] = {
     teamIdentifier: 'A',

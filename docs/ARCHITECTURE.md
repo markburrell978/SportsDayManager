@@ -131,8 +131,13 @@ is only a display tiebreak.
 | `js/auth.js` | Supabase Auth sign-in, token refresh and tab-scoped session |
 | `js/session.js` | Sign-in gate and Practice banner |
 | `js/api.js` | Organiser API client (`ApplicationInterface`) |
-| `js/app.js` | Organiser app state, navigation and actions |
-| `js/ui.js` | Organiser HTML rendering |
+| `js/ui.js` | Shared rendering helpers (escaping, team labels); the only rendering file the Tournament view loads |
+| `js/ui-events.js`, `js/ui-history.js`, `js/ui-event-formats.js` | Organiser rendering: Events tab, Event History, and the five event formats |
+| `js/app.js` | Organiser state (`ApplicationState`), start-up, navigation and confirmation notices |
+| `js/app-sports-days.js` | Sports Day selection, creation, deletion, activation and historical editing |
+| `js/app-leaderboard.js`, `js/app-competitors.js`, `js/app-point-profiles.js` | Leaderboard, Competitors and point profile actions |
+| `js/app-events.js` | Events tab: loading, selection, settings, history, drafts, reset and confirmation |
+| `js/app-event-formats.js` | Actions for the five event formats |
 | `js/form.js`, `js/drafts.js` | Form helpers and in-memory drafts for unsaved entries |
 | `js/page-location.js` | Remember tab, Sports Day and event in the URL fragment |
 | `js/participant-api.js`, `js/participant-app.js`, `js/participant-view.js` | Tournament view client, controller and rendering |
@@ -163,6 +168,15 @@ is only a display tiebreak.
 | `supabase/scripts/practice.py` | Local Practice launcher |
 | `supabase/scripts/confirmed_points_reconciliation.sql` | Read-only check that confirmed awards match expected scores |
 | `supabase/scripts/check_python_style.py` | Python naming and docstring check |
-| `supabase/tests/*.mjs` | Node unit and frontend tests (`npm test`) |
+| `supabase/tests/*.mjs` | Node unit and frontend tests (`npm test`); `web_scripts.mjs` lists the organiser scripts in load order |
 | `supabase/tests/*.js` | Deno database/API integration tests (need local Supabase) |
 | `supabase/tests/*.sql`, `edge_smoke.py` | Schema, role and Edge runtime checks |
+
+## Frontend conventions
+
+The organiser scripts are plain browser scripts loaded in order by
+`web/index.html`; top-level functions are shared globals and are called from
+inline `onclick` handlers in the rendered HTML. When adding an organiser script,
+add it to `web/index.html` and `supabase/tests/web_scripts.mjs` in the same
+position. ESLint learns the shared function names from `web/js/app*.js`
+automatically.

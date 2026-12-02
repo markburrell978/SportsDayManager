@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS, readWebScripts } from './web_scripts.mjs';
 
 /** Load shared navigation against a URL fragment that survives simulated refreshes. */
 async function navigationFixture(hash = '') {
@@ -96,10 +97,7 @@ test('organiser startup restores the selected tab/year but falls back to the cur
         ]),
     };
     context.capturePage = (page) => shown.push(page);
-    virtualMachine.runInContext(
-      await readFile(new URL('../../web/js/app.js', import.meta.url), 'utf8'),
-      context,
-    );
+    virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
     virtualMachine.runInContext(
       'registerNavigation = registerCompetitorEvents = registerEventManagementEvents = registerSportsDayEvents = registerEventDraftProtection = () => {}; showPage = async page => capturePage(page);',
       context,
@@ -136,10 +134,7 @@ test('navigation is remembered while data loads and a cancelled draft warning ke
       });
     },
   };
-  virtualMachine.runInContext(
-    await readFile(new URL('../../web/js/app.js', import.meta.url), 'utf8'),
-    context,
-  );
+  virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
   virtualMachine.runInContext(
     "ApplicationState.currentSportsDay = {ID:'DAY'}; allowEventNavigation = () => true; renderEvents = clearEventMessage = renderConfirmationNotices = () => {};",
     context,

@@ -4,6 +4,7 @@
 - Remove the retired Google Apps Script backend, its service generator and the completed Sheets migration tooling; the Supabase services are now maintained directly
 - Remove the unused profile-based scoring path; official scores always use the awards saved at confirmation (no change to live behaviour)
 - Remove the local "staging" launcher, whose hosted project became production
+- Split the organiser frontend: `app.js` (2,500 lines) into seven feature scripts and `ui.js` (1,900 lines) into four; the Tournament view now loads only the small shared `ui.js`; asset version 1.7.0
 - Replace about 35 release reports, plans and runbooks with a short README, architecture, development, deployment and roadmap guide plus CLAUDE.md
 
 ---

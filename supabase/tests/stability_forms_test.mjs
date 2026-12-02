@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS } from './web_scripts.mjs';
 
 /** Run the real controller and draft store against a renderer that replaces controls. */
 async function formFixture(format = 'DISTANCE') {
@@ -76,7 +77,7 @@ async function formFixture(format = 'DISTANCE') {
       },
     },
   });
-  for (const filename of ['drafts', 'app']) {
+  for (const filename of ['drafts', ...APP_SCRIPTS]) {
     virtualMachine.runInContext(
       await readFile(
         new URL(`../../web/js/${filename}.js`, import.meta.url),

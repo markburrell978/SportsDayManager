@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS, readWebScripts } from './web_scripts.mjs';
 
 test('duplicate race-final positions keep every unsaved selection visible', async () => {
   const controls = new Map();
@@ -33,10 +33,7 @@ test('duplicate race-final positions keep every unsaved selection visible', asyn
   });
   context.window = context;
   context.window.addEventListener = () => {};
-  const source = await readFile(
-    new URL('../../web/js/app.js', import.meta.url),
-    'utf8',
-  );
+  const source = await readWebScripts(APP_SCRIPTS);
   virtualMachine.runInContext(source, context);
   virtualMachine.runInContext(
     `ApplicationState.currentEvent = { ID: 'EVENT' };
