@@ -67,10 +67,21 @@ Practice data, use `npx --yes supabase@2.117.0 migration up --local` instead.
 
 ## Integration tests
 
-These need local Supabase running with the fictional seed. They refuse
-non-local hosts and roll back or clean up their changes.
+These need local Supabase running. The database tests run against a separate
+throwaway database, `sports_day_test`, so your Practice data is never touched.
+They refuse non-local hosts and roll back or clean up their changes.
 
 ```bash
+# Create (or recreate) the throwaway test database with the fictional seed
+psql_local() {
+  docker exec -i supabase_db_SportsDayManager psql -v ON_ERROR_STOP=1 -q "$@"
+}
+psql_local -U postgres -d postgres \
+  -c "drop database if exists sports_day_test" -c "create database sports_day_test"
+for file in supabase/migrations/*.sql supabase/seed.sql; do
+  psql_local -U postgres -d sports_day_test < "$file" > /dev/null
+done
+
 # Edge Function type checks
 npx --yes deno@2.9.6 check --config supabase/functions/sports-day-api/deno.json \
   supabase/functions/sports-day-api/index.ts
@@ -78,14 +89,13 @@ npx --yes deno@2.9.6 check --config supabase/functions/sports-day-view/deno.json
   supabase/functions/sports-day-view/index.ts
 
 # Database and API tests
-SPORTS_DAY_TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/postgres' \
+SPORTS_DAY_TEST_DATABASE_URL='postgresql://postgres:postgres@127.0.0.1:54322/sports_day_test' \
   npx --yes deno@2.9.6 task --config supabase/functions/sports-day-api/deno.json test
 
-# Schema, role and acceptance checks
-for check in schema_smoke local_acceptance least_privilege_role; do
-  docker exec -i supabase_db_SportsDayManager \
-    psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/$check.sql
-done
+# Schema, acceptance and role checks (the role check needs the local superuser)
+psql_local -U postgres -d sports_day_test < supabase/tests/schema_smoke.sql
+psql_local -U postgres -d sports_day_test < supabase/tests/local_acceptance.sql
+psql_local -U supabase_admin -d sports_day_test < supabase/tests/least_privilege_role.sql
 
 # Real Edge runtime with temporary users
 python3 supabase/tests/edge_smoke.py

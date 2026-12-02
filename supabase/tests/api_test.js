@@ -361,8 +361,8 @@ databaseTest(
         await call('getEventHistory', { eventId: eventIdentifier });
         await call('getLeaderboard');
       }
-      // v1.4 intentionally freezes SQL awards until reconfirmation. The retained
-      // Google calculation below remains an independent check of that divergence.
+      // Official awards stay frozen after a profile edit until reconfirmation,
+      // in both the database-backed API and the in-memory reference.
       const confirmedBoard = await call('getLeaderboard');
       const confirmedHistories = new Map();
       for (const eventIdentifier of eventIdentifiers) {
@@ -386,7 +386,7 @@ databaseTest(
         })
       ).data;
       assert.deepEqual(board, confirmedBoard);
-      assert.notDeepEqual(
+      assert.deepEqual(
         board,
         reference.call({ action: 'getLeaderboard', payload: {} }).data,
       );
