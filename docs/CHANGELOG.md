@@ -1,3 +1,13 @@
+# v1.7.0 — Streamline — unreleased
+
+- Record the completed v1.4 owner manual review (all checks passed 2026-12-02)
+- Remove the retired Google Apps Script backend, its service generator and the completed Sheets migration tooling; the Supabase services are now maintained directly
+- Remove the unused profile-based scoring path; official scores always use the awards saved at confirmation (no change to live behaviour)
+- Remove the local "staging" launcher, whose hosted project became production
+- Replace about 35 release reports, plans and runbooks with a short README, architecture, development, deployment and roadmap guide plus CLAUDE.md
+
+---
+
 # v1.6.0 — Entry, archives and named category results — 2026-10-09
 
 - Hide competitor age from entry, editing and the table; allow unknown ages while retaining stored ages and backend validation
@@ -11,7 +21,7 @@
 - Keep existing Sheet import transformation compatible with unknown ages
 - Replace the rejected permanent-participant proposal; owner-approved production release preserves all existing records and awards
 
-See [implementation, file guide and tests](V1_6_USABILITY_REPORT.md) and [release evidence](V1_6_RELEASE_REPORT.md).
+The v1.6 implementation and release reports are in Git history at tag `v1.6.0`.
 
 ---
 
