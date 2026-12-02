@@ -42,17 +42,9 @@ window.Session = {
     document.getElementById('practice-banner').hidden =
       !ApplicationInterface.isTestEnvironment;
     if (ApplicationInterface.isTestEnvironment) {
-      const environmentName =
-        ApplicationInterface.environment === 'staging' ? 'Staging' : 'Practice';
-      document.getElementById('test-environment-name').textContent =
-        environmentName;
-      const environmentDescription =
-        ApplicationInterface.environment === 'staging'
-          ? 'Data in this environment is private.'
-          : 'All teams and results here are fictional.';
+      document.getElementById('test-environment-name').textContent = 'Practice';
       document.getElementById('sign-in-description').textContent =
-        `Use your ${environmentName.toLowerCase()} organiser account. ` +
-        environmentDescription;
+        'Use your practice organiser account. All teams and results here are fictional.';
     }
     Authentication.onEnded((text) => {
       // A reload clears cached data, open modals and pending screen state.

@@ -45,12 +45,6 @@ const ApplicationInterface = {
       throw new Error('The practice connection must run on this computer.');
     }
     if (
-      runtime.environment === 'staging' &&
-      !['127.0.0.1', 'localhost'].includes(location.hostname)
-    ) {
-      throw new Error('The staging website must run on this computer.');
-    }
-    if (
       requestAddress.protocol !== 'https:' &&
       !['127.0.0.1', 'localhost'].includes(requestAddress.hostname)
     ) {
@@ -71,7 +65,7 @@ const ApplicationInterface = {
 
   /** Report whether the configured connection uses a non-production test system. */
   get isTestEnvironment() {
-    return ['practice', 'staging'].includes(this.settings?.environment);
+    return this.settings?.environment === 'practice';
   },
   /** Return the configured environment name for clear test-environment labels. */
   get environment() {

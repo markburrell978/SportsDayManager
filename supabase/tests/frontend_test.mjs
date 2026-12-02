@@ -234,30 +234,6 @@ test('practice fails closed when its runtime configuration is missing or remote'
   assert.throws(() => ApplicationInterface.initialise(), /on this computer/);
 });
 
-test('hosted staging configuration is accepted only from the local launcher', async () => {
-  const { context, ApplicationInterface } = await client(() => {
-    throw new Error('Must not call a backend');
-  });
-  context.SPORTS_DAY_RUNTIME = {
-    provider: 'supabase',
-    environment: 'staging',
-    url: 'https://project.supabase.co',
-    publishableKey: 'sb_publishable_public-browser-key',
-  };
-  ApplicationInterface.initialise();
-  assert.equal(ApplicationInterface.isTestEnvironment, true);
-  assert.equal(ApplicationInterface.environment, 'staging');
-  assert.equal(
-    ApplicationInterface.settings.endpoint,
-    'https://project.supabase.co/functions/v1/sports-day-api',
-  );
-  context.location.hostname = 'published.example.test';
-  assert.throws(
-    () => ApplicationInterface.initialise(),
-    /must run on this computer/,
-  );
-});
-
 test('sign-in persists tokens only within the tab, supports reload, and never stores passwords', async () => {
   const { Authentication, storage, ApplicationInterface } = await client(
     async (requestAddress) =>
@@ -471,24 +447,6 @@ test('sign-in screen gates initial loading, submits once, clears password and si
   await element('btn-sign-out').handlers.click();
   assert.equal(reloaded, 1);
   assert.equal(classes.has('auth-pending'), true);
-});
-
-test('staging sign-in describes its copied data as private', async () => {
-  const { context, ApplicationInterface } = await client(async () =>
-    response({ success: true, data: [] }),
-  );
-  context.SPORTS_DAY_RUNTIME.environment = 'staging';
-  ApplicationInterface.initialise();
-  const { element } = page(context);
-  virtualMachine.runInContext(
-    await readFile(new URL('js/session.js', web), 'utf8'),
-    context,
-  );
-
-  await context.Session.start(async () => {});
-
-  assert.match(element('sign-in-description').textContent, /private/);
-  assert.doesNotMatch(element('sign-in-description').textContent, /fictional/);
 });
 
 test('failed practice setup stays hidden and never starts the app', async () => {

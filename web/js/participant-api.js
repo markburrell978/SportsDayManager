@@ -5,7 +5,7 @@ window.ParticipantTransport = {
   create(runtime) {
     if (
       window.SPORTS_DAY_TEST_ENVIRONMENT &&
-      !['practice', 'staging'].includes(runtime?.environment)
+      runtime?.environment !== 'practice'
     ) {
       throw new Error(
         'Test environment settings could not be loaded. Restart the test system.',
@@ -21,13 +21,6 @@ window.ParticipantTransport = {
       (!local || !['127.0.0.1', 'localhost'].includes(location.hostname))
     ) {
       throw new Error('The practice connection must run on this computer.');
-    }
-    if (
-      runtime.environment === 'staging' &&
-      (!window.SPORTS_DAY_TEST_ENVIRONMENT ||
-        !['127.0.0.1', 'localhost'].includes(location.hostname))
-    ) {
-      throw new Error('The staging view must run on this computer.');
     }
     if (
       address.username ||
