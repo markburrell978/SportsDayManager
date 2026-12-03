@@ -1,10 +1,8 @@
 # Sports Day Manager Data Model
 
-Production source: v1.1 Supabase PostgreSQL
+Supabase PostgreSQL schema, defined by the ordered files in `supabase/migrations/`.
 
-Target schema milestone: v1.2 named annual Sports Days
-
-The authoritative Sheet mapping is in `docs/migration/SHEET_TO_POSTGRES_MAPPING.md`. Every existing application ID is preserved as PostgreSQL `text`. New `created_at`/`updated_at` fields are database metadata, not historical Sheet values.
+The data was migrated from the original Google Sheets in October 2026. Every original application ID is preserved as PostgreSQL `text`. `created_at`/`updated_at` fields are database metadata, not original Sheet values.
 
 ## Shared conventions
 
@@ -98,7 +96,7 @@ Positive, zero and negative values are valid. Decimals are rejected. Undefined p
 | `created_at` | timestamptz | yes | Database maintained |
 | `updated_at` | timestamptz | yes | Database maintained |
 
-No JSON configuration is required by v1.0.0. There is no second `current_run_id` pointer: current ownership is represented only by `event_runs.is_current`.
+There is no second `current_run_id` pointer: current ownership is represented only by `event_runs.is_current`.
 
 ### `event_runs`
 
@@ -206,4 +204,4 @@ History joins every Event Run to its engine rows and Results, newest first. It i
 - replace confirmed Results;
 - reconfirm Results without affecting historical runs.
 
-These workflows now execute in request-wide PostgreSQL transactions in the local Edge Function. Migration `202609220001_api_transactions.sql` adds insertion ordering and deferred race/distance position uniqueness for safe position swaps. See `docs/migration/STAGE_4_API.md`.
+These workflows execute in request-wide PostgreSQL transactions in the Edge Function. Migration `202609220001_api_transactions.sql` adds insertion ordering and deferred race/distance position uniqueness for safe position swaps.

@@ -124,9 +124,7 @@ window.ParticipantApp = {
     }
     try {
       const client = ParticipantTransport.create(window.SPORTS_DAY_RUNTIME);
-      if (
-        ['practice', 'staging'].includes(window.SPORTS_DAY_RUNTIME.environment)
-      ) {
+      if (window.SPORTS_DAY_RUNTIME.environment === 'practice') {
         document.getElementById('participant-practice-banner').hidden = false;
       }
       const controller = this.createController({

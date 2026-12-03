@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS, readWebScripts } from './web_scripts.mjs';
 
 test('event settings save the entered values before the pending-state render', async () => {
   const controls = new Map([
@@ -23,10 +24,7 @@ test('event settings save the entered values before the pending-state render', a
     await readFile(new URL('../../web/js/drafts.js', import.meta.url), 'utf8'),
     context,
   );
-  virtualMachine.runInContext(
-    await readFile(new URL('../../web/js/app.js', import.meta.url), 'utf8'),
-    context,
-  );
+  virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
   virtualMachine.runInContext(
     `
     ApplicationState.currentEvent = { ID: 'EVENT' };

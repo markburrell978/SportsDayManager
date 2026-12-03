@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
-import { readFile } from 'node:fs/promises';
-const source = await readFile(
-  new URL('../../web/js/ui.js', import.meta.url),
-  'utf8',
-);
+import { UI_SCRIPTS, readWebScripts } from './web_scripts.mjs';
+const source = await readWebScripts(UI_SCRIPTS);
 const context = virtualMachine.createContext({ window: {} });
 virtualMachine.runInContext(source, context);
 const eventView = virtualMachine.runInContext('EventView', context);

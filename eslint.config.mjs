@@ -1,6 +1,24 @@
 import javascript from '@eslint/js';
 import globals from 'globals';
 import typescript from 'typescript-eslint';
+import { readdirSync, readFileSync } from 'node:fs';
+
+/** Declare the top-level functions shared between the organiser app scripts. */
+function organiserFunctionGlobals() {
+  const directory = new URL('./web/js/', import.meta.url);
+  const functionNames = readdirSync(directory)
+    .filter((fileName) => /^app(-[a-z-]+)?\.js$/.test(fileName))
+    .flatMap((fileName) =>
+      [
+        ...readFileSync(new URL(fileName, directory), 'utf8').matchAll(
+          /^(?:async )?function (\w+)\(/gm,
+        ),
+      ].map((match) => match[1]),
+    );
+  return Object.fromEntries(
+    functionNames.map((functionName) => [functionName, 'readonly']),
+  );
+}
 
 /** Reject shortened local bindings while preserving third-party property names. */
 const descriptiveBindings = {
@@ -133,88 +151,15 @@ export default [
       globals: {
         ApplicationInterface: 'readonly',
         ApplicationState: 'readonly',
-        CONFIGURATION: 'readonly',
         EventView: 'readonly',
         EventDrafts: 'readonly',
         ParticipantTransport: 'readonly',
         ParticipantView: 'readonly',
         ParticipantApp: 'readonly',
         PageLocation: 'readonly',
-        allowEventNavigation: 'readonly',
-        makeSelectedSportsDayCurrent: 'readonly',
         FormBehaviour: 'readonly',
-        applyCompetitorFilters: 'readonly',
-        clearCompetitorMessage: 'readonly',
-        clearEventMessage: 'readonly',
-        closeCompetitorModal: 'readonly',
-        completeDistanceEventRun: 'readonly',
-        confirmCurrentEventResults: 'readonly',
-        currentRunWithConfirmation: 'readonly',
-        deactivateCompetitor: 'readonly',
-        editCompetitor: 'readonly',
-        editPointProfile: 'readonly',
-        filterCompetitors: 'readonly',
-        generateRoundRobinFixtures: 'readonly',
-        generateTournamentFixtures: 'readonly',
-        getCompetitorFormData: 'readonly',
-        initialise: 'readonly',
-        isCompetitorActive: 'readonly',
-        loadCompetitors: 'readonly',
-        loadCurrentDistance: 'readonly',
-        loadCurrentDoubleTeamMatch: 'readonly',
-        loadCurrentEventRun: 'readonly',
-        loadCurrentMatches: 'readonly',
-        loadCurrentPointsProfile: 'readonly',
-        loadCurrentRace: 'readonly',
-        loadEvents: 'readonly',
-        loadLeaderboard: 'readonly',
-        loadPointProfiles: 'readonly',
-        normaliseTeamColour: 'readonly',
-        openCompetitorModal: 'readonly',
-        openEventHistory: 'readonly',
-        openPendingEvent: 'readonly',
-        populateTeamDropdown: 'readonly',
-        populateTeamFilter: 'readonly',
-        refreshConfirmationStatus: 'readonly',
-        refreshDistanceEvent: 'readonly',
-        refreshDoubleTeamEvent: 'readonly',
-        refreshRaceEvent: 'readonly',
-        registerCompetitorEvents: 'readonly',
-        registerNavigation: 'readonly',
-        renderCompetitors: 'readonly',
-        renderConfirmationNotices: 'readonly',
-        renderEvents: 'readonly',
-        renderLeaderboard: 'readonly',
-        renderPointProfiles: 'readonly',
-        resetCurrentEvent: 'readonly',
-        restoreCompetitor: 'readonly',
-        saveCompetitor: 'readonly',
-        saveDistanceCategoryPositions: 'readonly',
-        saveDoubleTeamPairing: 'readonly',
-        saveDoubleTeamWinner: 'readonly',
-        saveMatchWinner: 'readonly',
-        savePointProfile: 'readonly',
-        saveRaceFinalPositions: 'readonly',
-        saveRaceHeatWinners: 'readonly',
-        selectDistanceCategory: 'readonly',
-        selectEvent: 'readonly',
-        selectRaceCategory: 'readonly',
-        setEventRequestPending: 'readonly',
-        showCompetitorMessage: 'readonly',
-        showCurrentEventView: 'readonly',
-        showEventMessage: 'readonly',
-        showPage: 'readonly',
-        startNewPointProfile: 'readonly',
-        startRaceEvent: 'readonly',
-        updateCompetitorStatus: 'readonly',
-        updateDoubleTeamPreview: 'readonly',
-        updateNavigation: 'readonly',
-        updateTournamentPairingOptions: 'readonly',
-        validateCompetitor: 'readonly',
-        validateDistancePositions: 'readonly',
-        validatePointProfile: 'readonly',
-        validateRaceFinalPositions: 'readonly',
-        validateTournamentPairings: 'readonly',
+        SpreadsheetWriter: 'readonly',
+        ...organiserFunctionGlobals(),
         Authentication: 'readonly',
         Session: 'readonly',
       },
@@ -228,60 +173,10 @@ export default [
     },
   },
   {
-    files: ['apps-script/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        APPLICATION_ACTIONS: 'readonly',
-        CONFIGURATION: 'readonly',
-        CompetitorService: 'readonly',
-        DISTANCE_CATEGORIES: 'readonly',
-        Database: 'readonly',
-        DistanceService: 'readonly',
-        DoubleTeamService: 'readonly',
-        EVENT_STATUS: 'readonly',
-        EVENT_TYPES: 'readonly',
-        EventHistoryService: 'readonly',
-        EventRunService: 'readonly',
-        EventService: 'readonly',
-        LeaderboardService: 'readonly',
-        POINT_PROFILE_HEADERS: 'readonly',
-        PointProfileService: 'readonly',
-        RACE_CATEGORIES: 'readonly',
-        RaceService: 'readonly',
-        ResultService: 'readonly',
-        ServiceUtilities: 'readonly',
-        TABLES: 'readonly',
-        TOURNAMENT_ROUNDS: 'readonly',
-        TeamService: 'readonly',
-        doGet: 'readonly',
-        doPost: 'readonly',
-        getSpreadsheet: 'readonly',
-        handleRequest: 'readonly',
-        jsonResponse: 'readonly',
-        SpreadsheetApp: 'readonly',
-        PropertiesService: 'readonly',
-        Utilities: 'readonly',
-        LockService: 'readonly',
-        ContentService: 'readonly',
-      },
-    },
-    rules: {
-      'no-unused-vars': [
-        'error',
-        { vars: 'local', argsIgnorePattern: '^unused' },
-      ],
-      'project/documented-functions': 'error',
-      // Apps Script may run on a V8 version without Error.cause support. The
-      // public message already includes the useful cause without leaking data.
-      'preserve-caught-error': 'off',
-    },
-  },
-  {
     files: ['supabase/functions/**/*.js'],
     rules: {
       'project/documented-functions': 'error',
-      // Generated compatibility services share the Apps Script error shape.
+      // Services report errors through their public message without a cause chain.
       'preserve-caught-error': 'off',
     },
   },

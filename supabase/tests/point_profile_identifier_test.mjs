@@ -19,18 +19,6 @@ function createRepository(records) {
   };
 }
 
-/** Build the transaction-lock interface used by retained services. */
-function createLockService() {
-  return {
-    getScriptLock() {
-      return {
-        waitLock() {},
-        releaseLock() {},
-      };
-    },
-  };
-}
-
 test('point-profile creation generates its identifier when the client omits it', () => {
   const records = [];
   const serviceUtilities = createServiceUtilities(
@@ -39,7 +27,6 @@ test('point-profile creation generates its identifier when the client omits it',
   const pointProfileService = createPointProfileService({
     Database: createRepository(records),
     ServiceUtilities: serviceUtilities,
-    LockService: createLockService(),
   });
 
   const created = pointProfileService.create({
@@ -60,7 +47,6 @@ test('point-profile creation preserves an explicit identifier for compatibility'
   const pointProfileService = createPointProfileService({
     Database: createRepository(records),
     ServiceUtilities: serviceUtilities,
-    LockService: createLockService(),
   });
 
   const created = pointProfileService.create({

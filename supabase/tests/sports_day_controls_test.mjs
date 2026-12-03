@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS, readWebScripts } from './web_scripts.mjs';
 
 test('Add Event becomes available when returning from a historical Sports Day', async () => {
   const controls = new Map();
@@ -32,10 +33,7 @@ test('Add Event becomes available when returning from a historical Sports Day', 
     await readFile(new URL('../../web/js/drafts.js', import.meta.url), 'utf8'),
     context,
   );
-  virtualMachine.runInContext(
-    await readFile(new URL('../../web/js/app.js', import.meta.url), 'utf8'),
-    context,
-  );
+  virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
   virtualMachine.runInContext(
     `updateSportsDayDeletionControls = () => {};
      setSportsDays([{ ID: 'OLD', Active: false }], 'OLD');
@@ -88,10 +86,7 @@ test('historical editing is temporary and resets when selecting another Sports D
     await readFile(new URL('../../web/js/drafts.js', import.meta.url), 'utf8'),
     context,
   );
-  virtualMachine.runInContext(
-    await readFile(new URL('../../web/js/app.js', import.meta.url), 'utf8'),
-    context,
-  );
+  virtualMachine.runInContext(await readWebScripts(APP_SCRIPTS), context);
   virtualMachine.runInContext(
     `
     updateSportsDayDeletionControls = () => {};
@@ -199,7 +194,7 @@ async function currentDayFixture() {
     },
     EventView: { renderSportsDayOptions: () => '' },
   });
-  for (const name of ['drafts', 'app']) {
+  for (const name of ['drafts', ...APP_SCRIPTS]) {
     virtualMachine.runInContext(
       await readFile(
         new URL(`../../web/js/${name}.js`, import.meta.url),

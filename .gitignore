@@ -31,4 +31,3 @@ supabase/.branches/
 # Production data and private recovery records
 backups/
 exports/
-docs/migration/PRIVATE_PRODUCTION_INVENTORY.md

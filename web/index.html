@@ -7,7 +7,7 @@
 
     <title>Sports Day Manager</title>
 
-    <link rel="stylesheet" href="css/main.css?v=1.6.0" />
+    <link rel="stylesheet" href="css/main.css?v=1.7.0" />
   </head>
 
   <body class="auth-pending">
@@ -151,6 +151,18 @@
       <section id="page-settings" class="page hidden">
         <h2>Settings</h2>
 
+        <div class="card tournament-view-settings">
+          <h3>Tournament view</h3>
+          <p>
+            The read-only page for participants and spectators, showing the
+            current Sports Day's teams, scores and results. Share this address:
+          </p>
+          <p><strong id="tournament-view-address"></strong></p>
+          <button id="btn-open-tournament-view" type="button">
+            Open Tournament view in a new tab
+          </button>
+        </div>
+
         <div id="current-sports-day-settings" class="card" hidden>
           <h3>Current Sports Day</h3>
           <p>Current: <strong id="current-sports-day-name"></strong></p>
@@ -214,6 +226,21 @@
             Start New Sports Day
           </button>
           <p id="sports-day-message" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="card backup-settings">
+          <h3>Download a backup</h3>
+          <p>
+            Download every Sports Day's teams, competitors, events and results
+            as one spreadsheet (.xlsx) with a sheet per table. Open it in Excel,
+            or upload it to Google Drive to view it in Google Sheets. It is a
+            readable copy for safekeeping; it cannot be loaded back into the
+            app.
+          </p>
+          <button id="btn-download-backup" type="button">
+            Download spreadsheet backup
+          </button>
+          <p id="backup-message" role="status" aria-live="polite"></p>
         </div>
 
         <div id="sports-day-danger-zone" class="card danger-zone" hidden>
@@ -330,15 +357,25 @@
       </div>
     </div>
 
-    <script src="js/config.js?v=1.6.0"></script>
-    <script src="js/runtime-config.js?v=1.6.0"></script>
-    <script src="js/auth.js?v=1.6.0"></script>
-    <script src="js/api.js?v=1.6.0"></script>
-    <script src="js/session.js?v=1.6.0"></script>
-    <script src="js/ui.js?v=1.6.0"></script>
-    <script src="js/form.js?v=1.6.0"></script>
-    <script src="js/drafts.js?v=1.6.0"></script>
-    <script src="js/page-location.js?v=1.6.0"></script>
-    <script src="js/app.js?v=1.6.0"></script>
+    <script src="js/runtime-config.js?v=1.7.0"></script>
+    <script src="js/auth.js?v=1.7.0"></script>
+    <script src="js/api.js?v=1.7.0"></script>
+    <script src="js/session.js?v=1.7.0"></script>
+    <script src="js/ui.js?v=1.7.0"></script>
+    <script src="js/ui-events.js?v=1.7.0"></script>
+    <script src="js/ui-history.js?v=1.7.0"></script>
+    <script src="js/ui-event-formats.js?v=1.7.0"></script>
+    <script src="js/form.js?v=1.7.0"></script>
+    <script src="js/drafts.js?v=1.7.0"></script>
+    <script src="js/page-location.js?v=1.7.0"></script>
+    <script src="js/spreadsheet.js?v=1.7.0"></script>
+    <script src="js/app.js?v=1.7.0"></script>
+    <script src="js/app-sports-days.js?v=1.7.0"></script>
+    <script src="js/app-leaderboard.js?v=1.7.0"></script>
+    <script src="js/app-events.js?v=1.7.0"></script>
+    <script src="js/app-event-formats.js?v=1.7.0"></script>
+    <script src="js/app-point-profiles.js?v=1.7.0"></script>
+    <script src="js/app-competitors.js?v=1.7.0"></script>
+    <script src="js/app-backup.js?v=1.7.0"></script>
   </body>
 </html>

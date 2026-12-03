@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import virtualMachine from 'node:vm';
+import { APP_SCRIPTS } from './web_scripts.mjs';
 
 /** Run the real controller and draft store against a renderer that replaces controls. */
 async function formFixture(format = 'DISTANCE') {
@@ -76,7 +77,7 @@ async function formFixture(format = 'DISTANCE') {
       },
     },
   });
-  for (const filename of ['drafts', 'app']) {
+  for (const filename of ['drafts', ...APP_SCRIPTS]) {
     virtualMachine.runInContext(
       await readFile(
         new URL(`../../web/js/${filename}.js`, import.meta.url),
@@ -271,6 +272,8 @@ test('Sports Day navigation restores the selector when the organiser keeps a dra
     'btn-create-sports-day',
     'delete-sports-day-name',
     'btn-delete-sports-day',
+    'btn-open-tournament-view',
+    'tournament-view-address',
   ]) {
     controls.set(identifier, {
       value: 'OTHER_DAY',
@@ -279,6 +282,8 @@ test('Sports Day navigation restores the selector when the organiser keeps a dra
       },
     });
   }
+  context.URL = URL;
+  context.location = { href: 'http://127.0.0.1:8080/' };
   virtualMachine.runInContext('registerSportsDayEvents()', context);
   controls.get('distance-position-0').value = '4';
   await handlers['sports-day-selector:change']({

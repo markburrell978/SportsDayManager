@@ -58,13 +58,10 @@ and `PointsAwarded`; these remain unchanged at the system boundary. API action
 names such as `getCurrentEventRun` also remain stable. PostgreSQL converts these
 fields internally through an explicit mapping.
 
-Apps Script remains the maintained source for event business rules during the
-migration. `supabase/scripts/sync_legacy_services.py` generates the matching
-Edge Function service adapters. Files marked as generated must be changed via
-their Apps Script source and regenerated.
-
-Apps Script can run on V8 versions without reliable `Error.cause` support. The
-one compatibility wrapper that includes the original message is exempt from
+The Edge Function services in `supabase/functions/sports-day-api/services/`
+still read and write Sheet-shaped records (`ID`, `EventRunID`, ...) through the
+`UnitOfWork` in `repository.js`, which maps them to PostgreSQL columns. Their
+errors carry a public message without a cause chain, so they are exempt from
 ESLint's `preserve-caught-error` rule; internal database errors are still hidden
 at the HTTP boundary.
 
@@ -83,9 +80,8 @@ npm run check
 ```
 
 This verifies formatting, JavaScript/TypeScript lint rules, Python naming and
-docstrings, generated service consistency, and the frontend unit tests. Pull
+docstrings, and the Node unit tests. Pull
 requests run the same command through `.github/workflows/quality.yml`.
 
-Database and Edge Function integration checks require local Supabase and are
-documented in `docs/SUPABASE_LOCAL_SETUP.md` and
-`docs/migration/STAGE_4_API.md`.
+Database and Edge Function integration checks require local Supabase; see
+`docs/DEVELOPMENT.md`.

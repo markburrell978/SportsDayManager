@@ -1,12 +1,10 @@
 # Sports Day Manager API
 
-Production behavior: v1.0.0 Apps Script compatibility contract
-
-Migration status: all 28 original actions run on the production Supabase API,
-along with Supabase-only confirmation and annual Sports Day actions. The Edge
-Function requires a verified, allow-listed organiser and preserves the business
-response envelope. See `docs/migration/API_COMPATIBILITY_MATRIX.md` and
-`docs/migration/STAGE_4_API.md` for compatibility coverage.
+The organiser API is the `sports-day-api` Supabase Edge Function. It keeps the
+28 actions and response shapes of the original v1.0.0 app, plus confirmation,
+page-loading and annual Sports Day actions. Every request requires a verified,
+allow-listed organiser. The public Tournament view uses the separate GET-only
+`sports-day-view` function.
 
 ---
 
@@ -91,13 +89,33 @@ Payload:
 
 `confirmationName` must exactly match the stored name.
 
+## getBackup
+
+`GET ?action=getBackup` — organiser only, read-only. Returns every Sports Day's
+records for the Settings spreadsheet backup:
+
+```json
+{
+    "exportedAt": "2026-12-02T09:00:00.000Z",
+    "sportsDays": [{ "ID": "...", "Name": "SportsDay2026", "Active": true }],
+    "columns": { "Teams": ["SportsDay", "ID", "Name", "Colour", "Active"] },
+    "tables": {
+        "Teams": [{ "SportsDay": "SportsDay2026", "ID": "...", "Name": "Alpha" }]
+    }
+}
+```
+
+`tables` has one entry per application table, using the same field names as the
+other actions, with each row prefixed by its Sports Day name. The `sportsDayId`
+parameter is ignored. Confirmed finalist name snapshots used by the Tournament
+view are not included.
+
 ---
 
 # Page Data
 
 These Supabase-only read actions combine the data needed by a visible tab into
-one authenticated request and one repository load. The retained Apps Script
-client assembles the same response from its legacy actions.
+one authenticated request and one repository load.
 
 ## getLeaderboardPage
 
@@ -661,7 +679,7 @@ Payload:
 }
 ```
 
-The operation uses an Apps Script lock and rejects stale run IDs, preventing repeated submissions from creating multiple current runs.
+The operation runs under the request's transaction lock and rejects stale run IDs, preventing repeated submissions from creating multiple current runs.
 
 ---
 
@@ -761,7 +779,7 @@ false and their warning banners and run notices are hidden. Disabling an event
 does not reset runs, fixtures, results or revision metadata. Re-enabling it restores
 any outstanding warnings. Existing confirmed leaderboard points are preserved.
 
-This endpoint powers the Events and Leaderboard notices and the prominent confirmation button. It does not change scores or the original 28 response shapes. The frontend skips this call for Apps Script.
+This endpoint powers the Events and Leaderboard notices and the prominent confirmation button. It does not change scores or the original 28 response shapes.
 
 ## confirmEventResults
 
@@ -816,7 +834,7 @@ Response data:
 
 Every active team is returned, including teams with zero points. Inactive teams are excluded. Rows are sorted by points descending and then team name ascending; equal totals share a competition-ranking position.
 
-In v1.4 SQL, totals sum `Results.PointsAwarded` from each event's current run for active teams. Historical run results remain stored but do not count. Profile edits or event-profile assignment changes require reconfirmation and do not alter official totals in the meantime. The retained Google backend keeps its earlier profile-based calculation for rollback compatibility.
+In v1.4 SQL, totals sum `Results.PointsAwarded` from each event's current run for active teams. Historical run results remain stored but do not count. Profile edits or event-profile assignment changes require reconfirmation and do not alter official totals in the meantime.
 
 For round-robin ties, rows sharing a position occupy that position and the following places. At confirmation, each tied team receives the rounded-up average of the current profile points for those occupied places. That award stays fixed until reconfirmation in v1.4 SQL.
 
@@ -913,9 +931,7 @@ allowed-origin list. Responses are `no-store`; internal errors are hidden. The
 organiser endpoint's Supabase authentication/allow-list remains unchanged.
 
 The owner selected public participant viewing including names on 2026-10-06.
-The approved release enables public viewing and names. See
-[the release report](V1_5_RELEASE_REPORT.md) and
-[the tournament view implementation report](V1_5_PARTICIPANT_REPORT.md).
+Production enables public viewing and names.
 
 ## setCurrentSportsDay — organiser only
 

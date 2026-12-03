@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import virtualMachine from 'node:vm';
 import { createCompetitorService } from '../functions/sports-day-api/services/CompetitorService.js';
 import { createServiceUtilities } from '../functions/sports-day-api/utilities.js';
+import { APP_SCRIPTS, UI_SCRIPTS } from './web_scripts.mjs';
 
 /** Run the real competitor service against a small writable repository. */
 function serviceFixture() {
@@ -68,7 +69,7 @@ test('competitor forms and tables omit age while retaining the other required fi
   });
   context.window = context;
   context.addEventListener = () => {};
-  for (const filename of ['ui', 'app']) {
+  for (const filename of [...UI_SCRIPTS, ...APP_SCRIPTS]) {
     virtualMachine.runInContext(
       await readFile(
         new URL(`../../web/js/${filename}.js`, import.meta.url),
