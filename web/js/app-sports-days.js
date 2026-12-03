@@ -228,6 +228,21 @@ function registerSportsDayEvents() {
   document
     .getElementById('btn-delete-sports-day')
     .addEventListener('click', deleteSelectedSportsDay);
+  document
+    .getElementById('btn-open-tournament-view')
+    .addEventListener('click', openTournamentView);
+  document.getElementById('tournament-view-address').textContent =
+    tournamentViewAddress();
+}
+
+/** Return the Tournament view's full web address, next to this page. */
+function tournamentViewAddress() {
+  return new URL('participants.html', location.href).href;
+}
+
+/** Open the Tournament view in a new tab that cannot control this page. */
+function openTournamentView() {
+  window.open(tournamentViewAddress(), '_blank', 'noopener');
 }
 
 /** Reset the guarded deletion controls for the selected Sports Day. */

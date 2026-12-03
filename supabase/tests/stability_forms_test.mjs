@@ -272,6 +272,8 @@ test('Sports Day navigation restores the selector when the organiser keeps a dra
     'btn-create-sports-day',
     'delete-sports-day-name',
     'btn-delete-sports-day',
+    'btn-open-tournament-view',
+    'tournament-view-address',
   ]) {
     controls.set(identifier, {
       value: 'OTHER_DAY',
@@ -280,6 +282,8 @@ test('Sports Day navigation restores the selector when the organiser keeps a dra
       },
     });
   }
+  context.URL = URL;
+  context.location = { href: 'http://127.0.0.1:8080/' };
   virtualMachine.runInContext('registerSportsDayEvents()', context);
   controls.get('distance-position-0').value = '4';
   await handlers['sports-day-selector:change']({
